@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d0b">
+  <meta name="description" content="A simple 14-day daily reset tracker. Small steps, steady progress.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>Daily Reset</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090d0b;--panel:#111916;--panel2:#17221c;--line:#26352c;--muted:#9aa99f;--text:#f1f5f2;--green:#8ee6a7;--green2:#39b86a}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3325 0%,var(--bg) 55%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+    .wrap{max-width:620px;margin:auto;padding:22px 16px 40px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 24px}
+    .brand{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--green);font-weight:800}
+    .daypill{border:1px solid var(--line);background:#101813;border-radius:999px;padding:7px 12px;color:#c6d5ca;font-size:12px}
+    h1{font-size:clamp(34px,9vw,48px);line-height:1.02;letter-spacing:-.05em;margin:0 0 10px;font-weight:850}
+    h1 span{color:var(--green)} .sub{color:var(--muted);margin:0 0 22px}
+    .card{background:linear-gradient(145deg,rgba(21,32,26,.97),rgba(14,21,17,.97));border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 14px 40px #0003}
+    .progress-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}
+    .small{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+    .percent{font-size:30px;font-weight:850;color:var(--green);letter-spacing:-.04em}
+    .bar{height:9px;background:#26352c;border-radius:99px;overflow:hidden}
+    .fill{height:100%;width:0;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:99px;transition:width .2s}
+    .progress-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:9px}
+    .task{display:flex;align-items:center;gap:13px;padding:14px 12px;border:1px solid var(--line);border-radius:14px;background:#101813;margin:9px 0;cursor:pointer;transition:.15s}
+    .task:has(input:checked){border-color:#3d8055;background:#14251a}
+    .task input{appearance:none;width:22px;height:22px;flex:0 0 22px;border:1.5px solid #688071;border-radius:7px;margin:0;display:grid;place-items:center}
+    .task input:checked{background:var(--green2);border-color:var(--green2)}
+    .task input:checked:after{content:"✓";font-size:15px;font-weight:900;color:#07130b}
+    .task span{font-size:15px}.task input:checked+span{color:#9fb5a5;text-decoration:line-through}
+    .section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}
+    .section-title h2{font-size:17px;margin:0}.hint{font-size:12px;color:var(--muted)}
+    .quote{font-size:17px;font-weight:650;line-height:1.4}.quote em{font-style:normal;color:var(--green)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{border:1px solid var(--line);border-radius:12px;background:#18251d;color:var(--text);padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer}
+    button.primary{background:var(--green);color:#07130b;border-color:var(--green)}
+    button:active{transform:scale(.98)}
+    .days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}
+    .day{border:1px solid var(--line);border-radius:10px;padding:9px 0;text-align:center;color:var(--muted);font-size:12px;background:#101813}
+    .day.active{border-color:var(--green);color:var(--green);font-weight:800}.day.done{background:#173322;color:var(--green);border-color:#3d8055}
+    footer{text-align:center;color:#718078;font-size:11px;margin:24px 0 0}
+    .notice{font-size:12px;color:var(--muted);margin-top:10px}
+    @media(min-width:520px){.wrap{padding-top:34px}.card{padding:21px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header><div class="brand">14-day reset · keep showing up</div><div class="daypill" id="dateLabel">TODAY</div></header>
+  <h1>Small steps.<br><span>Real comeback.</span></h1>
+  <p class="sub">No perfection. Just one manageable day at a time.</p>
+
+  <section class="card">
+    <div class="progress-head"><div><div class="small">Today's progress</div><div class="hint" id="countLabel">0 of 6 completed</div></div><div class="percent" id="percent">0%</div></div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="progress-foot"><span id="dayLabel">Day 1 of 14</span><span>One step at a time</span></div>
+  </section>
+
+  <div class="section-title"><h2>Today's reset</h2><span class="hint">Tick what you complete</span></div>
+  <section class="card" id="tasks"></section>
+
+  <section class="card">
+    <div class="small">Keep this in mind</div>
+    <p class="quote">You don't have to fix your whole life today. <em>Just take the next small step.</em></p>
+    <div class="actions">
+      <button class="primary" id="installBtn" hidden>Install app</button>
+      <button id="startBtn">Restart 14-day plan</button>
+    </div>
+    <p class="notice" id="installHelp">Your check-ins are saved on this device. Add this app to your Home Screen from your browser menu after hosting it on HTTPS.</p>
+  </section>
+
+  <div class="section-title"><h2>14-day journey</h2><span class="hint">Your daily check-ins</span></div>
+  <section class="card"><div class="days" id="days"></div><p class="notice">A day is marked complete when you finish all 6 tasks. Missed days are not failures—continue from today.</p></section>
+  <footer>DAILY RESET · BUILT FOR PROGRESS, NOT PRESSURE</footer>
+</main>
+<script>
+const TASKS = [
+  "Wake up at a consistent time",
+  "Get morning sunlight or take a short walk",
+  "Study for college (start with 15–30 minutes)",
+  "Practice Python or DSA for a little while",
+  "Talk to someone you trust",
+  "Put your phone away before bedtime"
+];
+const KEY = "daily-reset-v1";
+const todayKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const localDate = d => new Date(d+"T12:00:00");
+let data = JSON.parse(localStorage.getItem(KEY) || "null");
+if(!data) data={start:todayKey(),checks:{}};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function dayNumber(){
+  const diff=Math.floor((localDate(todayKey())-localDate(data.start))/86400000);
+  return Math.max(1,Math.min(14,diff+1));
+}
+function render(){
+  const today=todayKey(); const checked=data.checks[today]||[];
+  const count=checked.length, pct=Math.round(count/TASKS.length*100);
+  document.getElementById("dateLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}).toUpperCase();
+  document.getElementById("countLabel").textContent=`${count} of ${TASKS.length} completed`;
+  document.getElementById("percent").textContent=pct+"%";
+  document.getElementById("fill").style.width=pct+"%";
+  document.getElementById("dayLabel").textContent=`Day ${dayNumber()} of 14`;
+  const tasks=document.getElementById("tasks"); tasks.innerHTML="";
+  TASKS.forEach((task,i)=>{
+    const label=document.createElement("label"); label.className="task";
+    const input=document.createElement("input"); input.type="checkbox"; input.checked=checked.includes(i);
+    input.addEventListener("change",()=>{
+      const current=new Set(data.checks[today]||[]);
+      input.checked?current.add(i):current.delete(i);
+      data.checks[today]=[...current].sort((a,b)=>a-b); save(); render();
+    });
+    const span=document.createElement("span"); span.textContent=task;
+    label.append(input,span); tasks.append(label);
+  });
+  const days=document.getElementById("days"); days.innerHTML="";
+  for(let i=0;i<14;i++){
+    const date=localDate(data.start); date.setDate(date.getDate()+i);
+    const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    const el=document.createElement("div"); el.className="day";
+    if(key===today)el.classList.add("active");
+    if((data.checks[key]||[]).length===TASKS.length)el.classList.add("done");
+    el.innerHTML=`<b>${i+1}</b><br>${date.toLocaleDateString(undefined,{day:"numeric",month:"short"})}`;
+    days.append(el);
+  }
+}
+document.getElementById("startBtn").addEventListener("click",()=>{
+  if(confirm("Restart your 14-day plan from today? Your previous check-ins will be kept in this browser.")){
+    data.start=todayKey(); save(); render();
+  }
+});
+let installPrompt;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;document.getElementById("installBtn").hidden=false;});
+document.getElementById("installBtn").addEventListener("click",async()=>{
+  if(!installPrompt)return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt=null; document.getElementById("installBtn").hidden=true;
+});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();
+</script>
+</body>
+</html>
